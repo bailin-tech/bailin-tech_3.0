@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>柏林云音乐</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    :root {
+      --red: #ec4141;
+      --bg-dark: #121212;
+      --bg-panel: #1e1e1e;
+      --text: #ddd;
+      --text-gray: #888;
+      --border: #333;
+    }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* 顶部导航 */
+    header {
+      height: 56px;
+      background: var(--bg-panel);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      gap: 32px;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--red);
+    }
+    .nav-item {
+      color: var(--text-gray);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .nav-item.active {
+      color: var(--text);
+    }
+    .search-wrap {
+      margin-left: auto;
+    }
+    #search {
+      width: 240px;
+      height: 32px;
+      border-radius: 16px;
+      border: none;
+      padding: 0 16px;
+      outline: none;
+      background: #333;
+      color: #fff;
+      font-size: 13px;
+    }
+    /* 主体 */
+    .container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    /* 侧边栏 */
+    aside {
+      width: 200px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 20px 12px;
+    }
+    .upload-area {
+      border: 1px dashed #444;
+      border-radius: 8px;
+      padding: 16px 10px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text-gray);
+      font-size: 13px;
+      transition: 0.2s;
+      margin-bottom: 20px;
+    }
+    .upload-area:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+    #fileInput {
+      display: none;
+    }
+    .aside-title {
+      font-size: 13px;
+      color: var(--text-gray);
+      margin-bottom: 10px;
+    }
+    .stat {
+      font-size: 12px;
+      color: var(--text-gray);
+      line-height: 1.8;
+    }
+    /* 歌曲列表 */
+    main {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .list-head {
+      display: grid;
+      grid-template-columns: 40px 1fr 120px 100px 80px;
+      padding: 8px 12px;
+      color: var(--text-gray);
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .song-item {
+      display: grid;
+      grid-template-columns: 40px 1fr 120px 100px 80px;
+      padding: 10px 12px;
+      align-items: center;
+      font-size: 14px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .song-item:hover {
+      background: #252525;
+    }
+    .song-item.playing {
+      color: var(--red);
+    }
+    .song-name {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .del-btn {
+      color: var(--text-gray);
+      cursor: pointer;
+    }
+    .del-btn:hover {
+      color: var(--red);
+    }
+    /* 底部播放器 */
+    .player-bar {
+      height: 90px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+    }
+    .cover {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #333;
+      overflow: hidden;
+    }
+    .cover.rotate {
+      animation: rotate 8s linear infinite;
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .info {
+      width: 180px;
+    }
+    .info .name {
+      font-size: 14px;
+      margin-bottom: 4px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .info .artist {
+      font-size: 12px;
+      color: var(--text-gray);
+    }
+    .control {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ctrl-btn {
+      font-size: 22px;
+      cursor: pointer;
+      color: #ccc;
+    }
+    .ctrl-btn:hover {
+      color: var(--red);
+    }
+    .progress-wrap {
+      flex: 1;
+      padding: 0 16px;
+    }
+    .progress-line {
+      width: 100%;
+      height: 4px;
+      background: #333;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: var(--red);
+      border-radius: 2px;
+    }
+    .time-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-gray);
+      margin-top: 4px;
+    }
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 120px;
+    }
+    #volume {
+      width: 80px;
+    }
+    .empty-tip {
+      text-align: center;
+      color: var(--text-gray);
+      margin-top: 80px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">柏林云音乐</div>
+    <div class="nav-item active">本地音乐</div>
+    <div class="nav-item">歌单</div>
+    <div class="search-wrap">
+      <input id="search" placeholder="搜索歌曲" />
+    </div>
+  </header>
+
+  <div class="container">
+    <aside>
+      <div class="upload-area" id="uploadBox">
+        点击 / 拖拽上传音乐
+        <input type="file" id="fileInput" accept="audio/*" multiple />
+      </div>
+      <div class="aside-title">统计</div>
+      <div class="stat">
+        <div>歌曲数量：<span id="songCount">0</span></div>
+      </div>
+    </aside>
+
+    <main id="listBox">
+      <div class="list-head">
+        <div>#</div>
+        <div>标题</div>
+        <div>歌手</div>
+        <div>时长</div>
+        <div>操作</div>
+      </div>
+      <div class="empty-tip">还没有歌曲，上传音频文件开始播放</div>
+    </main>
+  </div>
+
+  <div class="player-bar">
+    <div class="cover" id="cover"></div>
+    <div class="info">
+      <div class="name" id="nowName">未播放</div>
+      <div class="artist" id="nowArtist">-</div>
+    </div>
+    <div class="control">
+      <div class="ctrl-btn" id="prev">⏮</div>
+      <div class="ctrl-btn" id="playBtn">▶</div>
+      <div class="ctrl-btn" id="next">⏭</div>
+      <div class="ctrl-btn" id="mode">🔁</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-line" id="progressLine">
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="time-text">
+        <span id="currentTime">00:00</span>
+        <span id="totalTime">00:00</span>
+      </div>
+    </div>
+    <div class="volume-wrap">
+      <span>🔊</span>
+      <input type="range" min="0" max="1" step="0.01" value="0.7" id="volume" />
+    </div>
+  </div>
+
+  <audio id="audio">
+
+  <script>
+    const audio = document.getElementById("audio");
+    const fileInput = document.getElementById("fileInput");
+    const uploadBox = document.getElementById("uploadBox");
+    const listBox = document.getElementById("listBox");
+    const searchInput = document.getElementById("search");
+    const songCountEl = document.getElementById("songCount");
+
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const modeBtn = document.getElementById("mode");
+    const progressLine = document.getElementById("progressLine");
+    const progress = document.getElementById("progress");
+    const currentTimeEl = document.getElementById("currentTime");
+    const totalTimeEl = document.getElementById("totalTime");
+    const volumeInput = document.getElementById("volume");
+    const cover = document.getElementById("cover");
+    const nowName = document.getElementById("nowName");
+    const nowArtist = document.getElementById("nowArtist");
+
+    let songList = [];
+    let currentIndex = -1;
+    let playMode = "list"; // list / single / random
+
+    // 格式化时间
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    // 上传
+    uploadBox.onclick = () => fileInput.click();
+    uploadBox.ondragover = (e) => {
+      e.preventDefault();
+      uploadBox.style.borderColor = "#ec4141";
+    };
+    uploadBox.ondragleave = () => {
+      uploadBox.style.borderColor = "#444";
+    };
+    uploadBox.ondrop = (e) => {
+      e.preventDefault();
+      uploadBox.style.borderColor = "#444";
+      handleFiles(e.dataTransfer.files);
+    };
+    fileInput.onchange = () => handleFiles(fileInput.files);
+
+    function handleFiles(files) {
+      for (let f of files) {
+        if (!f.type.startsWith("audio/")) continue;
+        const url = URL.createObjectURL(f);
+        let name = f.name.replace(/\.[^.]+$/, "");
+        let artist = "未知歌手";
+        if (name.includes("-")) {
+          const arr = name.split("-");
+          artist = arr[0].trim();
+          name = arr.slice(1).join("-").trim();
+        }
+        songList.push({
+          name,
+          artist,
+          url,
+          file: f,
+          duration: 0
+        });
+      }
+      renderList();
+    }
+
+    function renderList(filter = "") {
+      songCountEl.textContent = songList.length;
+      if (songList.length === 0) {
+        listBox.innerHTML = `
+          <div class="list-head">
+            <div>#</div><div>标题</div><div>歌手</div><div>时长</div><div>操作</div>
+          </div>
+          <div class="empty-tip">还没有歌曲，上传音频文件开始播放</div>
+        `;
+        return;
+      }
+      let html = `
+        <div class="list-head">
+          <div>#</div><div>标题</div><div>歌手</div><div>时长</div><div>操作</div>
+        </div>
+      `;
+      songList.forEach((song, idx) => {
+        if (filter && !song.name.toLowerCase().includes(filter.toLowerCase())
+          && !song.artist.toLowerCase().includes(filter.toLowerCase())) return;
+        const playingClass = idx === currentIndex ? "playing" : "";
+        html += `
+          <div class="song-item ${playingClass}" data-index="${idx}">
+            <div>${idx + 1}</div>
+            <div class="song-name">${song.name}</div>
+            <div>${song.artist}</div>
+            <div>${formatTime(song.duration)}</div>
+            <div class="del-btn" data-del="${idx}">删除</div>
+          </div>
+        `;
+      });
+      listBox.innerHTML = html;
+
+      // 点击播放
+      document.querySelectorAll(".song-item").forEach(item => {
+        item.onclick = (e) => {
+          if (e.target.dataset.del !== undefined) return;
+          playSong(Number(item.dataset.index));
+        };
+      });
+      // 删除
+      document.querySelectorAll(".del-btn").forEach(del => {
+        del.onclick = (e) => {
+          e.stopPropagation();
+          const i = Number(del.dataset.del);
+          if (i === currentIndex) {
+            audio.pause();
+            currentIndex = -1;
+            nowName.textContent = "未播放";
+            nowArtist.textContent = "-";
+            cover.classList.remove("rotate");
+          }
+          URL.revokeObjectURL(songList[i].url);
+          songList.splice(i, 1);
+          renderList(searchInput.value);
+        };
+      });
+    }
+
+    function playSong(index) {
+      if (index < 0 || index >= songList.length) return;
+      currentIndex = index;
+      const song = songList[index];
+      audio.src = song.url;
+      audio.play().catch(e => console.log(e));
+      nowName.textContent = song.name;
+      nowArtist.textContent = song.artist;
+      cover.classList.add("rotate");
+      renderList(searchInput.value);
+    }
+
+    // 播放暂停
+    playBtn.onclick = () => {
+      if (currentIndex === -1 && songList.length > 0) playSong(0);
+      else if (audio.paused) audio.play();
+      else audio.pause();
+    };
+    audio.onplay = () => playBtn.textContent = "⏸";
+    audio.onpause = () => {
+      playBtn.textContent = "▶";
+      cover.classList.remove("rotate");
+    };
+
+    // 时长
+    audio.ondurationchange = () => {
+      if (songList[currentIndex]) {
+        songList[currentIndex].duration = audio.duration;
+        totalTimeEl.textContent = formatTime(audio.duration);
+        renderList(searchInput.value);
+      }
+    };
+    audio.ontimeupdate = () => {
+      const p = (audio.currentTime / audio.duration) * 100 || 0;
+      progress.style.width = p + "%";
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+    };
+
+    // 进度条点击
+    progressLine.onclick = (e) => {
+      const rect = progressLine.getBoundingClientRect();
+      const percent = (e.clientX - rect.left) / rect.width;
+      audio.currentTime = percent * audio.duration;
+    };
+
+    // 音量
+    volumeInput.oninput = () => audio.volume = volumeInput.value;
+
+    // 播放模式切换
+    modeBtn.onclick = () => {
+      if (playMode === "list") {
+        playMode = "single";
+        modeBtn.textContent = "🔂";
+      } else if (playMode === "single") {
+        playMode = "random";
+        modeBtn.textContent = "🔀";
+      } else {
+        playMode = "list";
+        modeBtn.textContent = "🔁";
+      }
+    };
+
+    // 下一首逻辑
+    function nextIndex() {
+      if (playMode === "random") {
+        return Math.floor(Math.random() * songList.length);
+      } else {
+        return (currentIndex + 1) % songList.length;
+      }
+    }
+    function prevIndex() {
+      if (playMode === "random") {
+        return Math.floor(Math.random() * songList.length);
+      } else {
+        return (currentIndex - 1 + songList.length) % songList.length;
+      }
+    }
+    audio.onended = () => {
+      if (playMode === "single") {
+        audio.currentTime = 0;
+        audio.play();
+      } else {
+        playSong(nextIndex());
+      }
+    };
+    nextBtn.onclick = () => playSong(nextIndex());
+    prevBtn.onclick = () => playSong(prevIndex());
+
+    // 搜索
+    searchInput.oninput = () => renderList(searchInput.value);
+
+    // 空格播放暂停快捷键
+    document.onkeydown = (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        playBtn.click();
+      }
+    };
+
+    renderList();
+  </script>
+</body>
+</html>
